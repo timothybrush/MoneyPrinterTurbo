@@ -733,6 +733,14 @@ hopscotch_api_key = ""
 hopscotch_base_url = ""
 hopscotch_model_name = ""
 
+# BullModel, an OpenAI-compatible multi-model API gateway (DeepSeek, Claude, GPT, Gemini, Qwen and more).
+# API key: https://www.bullmodel.com/console/
+# Model list: https://www.bullmodel.com/models
+# Docs: https://www.bullmodel.com/docs
+bullmodel_api_key = ""
+bullmodel_base_url = ""
+bullmodel_model_name = ""
+
 # Atlara, a local-first OpenAI-compatible API (open models on your own computer, plus DeepSeek, Qwen, Claude, GPT, Gemini and more in the cloud).
 # API key: https://cloud.atlara.ai (dashboard, API keys)
 # Docs and model list: https://cloud.atlara.ai/docs
@@ -747,6 +755,22 @@ atlara_model_name = ""
 beatapi_api_key = ""
 beatapi_base_url = ""
 beatapi_model_name = ""
+
+# Sidehop, a pay-as-you-go OpenAI-compatible API (DeepSeek, Kimi, GLM, Qwen, MiniMax, Gemma, gpt-oss and uncensored models).
+# API key: https://sidehop.com/dashboard/keys/
+# Model list and prices: https://sidehop.com/models/
+# Docs: https://sidehop.com/docs/
+sidehop_api_key = ""
+sidehop_base_url = ""
+sidehop_model_name = ""
+
+# AIGROW, a prepaid OpenAI-compatible API for Claude, GPT, Gemini, Grok, Qwen
+# and Kimi models.
+# API key: https://aigrow.gg/dashboard/api
+# Model list: https://aigrow.gg/v1/models
+aigrow_api_key = ""
+aigrow_base_url = ""
+aigrow_model_name = ""
 
 # OpenAI or another OpenAI Chat Completions-compatible provider.
 # API key: https://platform.openai.com/api-keys
@@ -864,6 +888,13 @@ api_route_model_name = ""
 # Set model_name to a model installed by `ollama pull` or shown by `ollama list`.
 ollama_base_url = ""
 ollama_model_name = ""
+
+# Rapid-MLX, a local OpenAI-compatible server for Apple Silicon Macs.
+# Start it with `rapid-mlx serve qwen3.5-4b-4bit --port 8000`; base_url defaults to http://127.0.0.1:8000/v1.
+# Set model_name to an ID listed by `curl http://127.0.0.1:8000/v1/models`. An API key is only needed if the server was started with --api-key.
+rapid_mlx_api_key = ""
+rapid_mlx_base_url = ""
+rapid_mlx_model_name = ""
 
 # Claude Code (Claude Pro / Max / Team subscription).
 # Uses the locally installed, logged-in `claude` CLI in headless mode instead of
