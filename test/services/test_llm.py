@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from threading import Barrier
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from pydantic import ValidationError
 
@@ -860,6 +860,13 @@ class TestLiteLLMProvider(unittest.TestCase):
         self.assertTrue(beatapi.requires_api_key)
         self.assertEqual(beatapi.api_key_url, "https://beatapi.io/dashboard/apikeys")
         self.assertEqual(beatapi.model_docs_url, "https://docs.beatapi.io/text-api")
+        droprouter = get_llm_provider("droprouter")
+        self.assertEqual(droprouter.default_model, "gemini-3-5-flash-lite")
+        self.assertEqual(droprouter.default_base_url, "https://droprouter.com/v1")
+        self.assertEqual(droprouter.adapter, "openai_compatible")
+        self.assertTrue(droprouter.requires_api_key)
+        self.assertEqual(droprouter.api_key_url, "https://droprouter.com/")
+        self.assertEqual(droprouter.model_docs_url, "https://droprouter.com/models")
         sidehop = get_llm_provider("sidehop")
         self.assertEqual(sidehop.default_model, "glm-5.3")
         self.assertEqual(sidehop.default_base_url, "https://api.sidehop.com/v1")
@@ -914,6 +921,11 @@ class TestLiteLLMProvider(unittest.TestCase):
         self.assertEqual(rapid_mlx.adapter, "openai_compatible")
         self.assertFalse(rapid_mlx.requires_api_key)
         self.assertTrue(rapid_mlx.requires_model_name)
+        dory2_metal = get_llm_provider("dory2_metal")
+        self.assertEqual(dory2_metal.default_model, "dory2-4b")
+        self.assertEqual(dory2_metal.default_base_url, "http://127.0.0.1:8427/v1")
+        self.assertEqual(dory2_metal.adapter, "openai_compatible")
+        self.assertFalse(dory2_metal.requires_api_key)
         xindu = get_llm_provider("xindu")
         self.assertEqual(xindu.default_model, "gpt-5.4-mini")
         self.assertEqual(xindu.default_base_url, "https://xindu.xyz/v1")
@@ -1020,6 +1032,7 @@ class TestLiteLLMProvider(unittest.TestCase):
                 "atlara",
                 "hopscotch",
                 "beatapi",
+                "droprouter",
                 "sidehop",
                 "gutsverse",
                 "aigrow",
@@ -1029,6 +1042,7 @@ class TestLiteLLMProvider(unittest.TestCase):
                 "xindu",
                 "ollama",
                 "rapid_mlx",
+                "dory2_metal",
                 "claude_code",
                 "oneapi",
                 "litellm",
@@ -1895,6 +1909,49 @@ class TestLiteLLMProvider(unittest.TestCase):
 
         openai_client.assert_not_called()
         self.assertIn("model_name is not set", result)
+
+    def test_dory2_metal_uses_local_defaults_without_api_key(self):
+        """dory2-metal 默认连接本机服务和默认模型，无需 Key，也不得改用 OpenAI 的 Key。"""
+        config.app.update(
+            {
+                "llm_provider": "dory2_metal",
+                "dory2_metal_api_key": "",
+                "dory2_metal_base_url": "",
+                "dory2_metal_model_name": "",
+                "openai_api_key": "openai-config-key",
+            }
+        )
+        create = MagicMock(
+            return_value=types.SimpleNamespace(
+                choices=[
+                    types.SimpleNamespace(
+                        message=types.SimpleNamespace(content="hello")
+                    )
+                ]
+            )
+        )
+        fake_client = types.SimpleNamespace(
+            chat=types.SimpleNamespace(completions=types.SimpleNamespace(create=create))
+        )
+
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "openai-env-key"}),
+            patch.object(
+                openai_adapter, "OpenAI", return_value=fake_client
+            ) as openai_client,
+            patch.object(openai_adapter, "ChatCompletion", types.SimpleNamespace),
+        ):
+            result = llm._generate_response("Say hello")
+
+        openai_client.assert_called_once_with(
+            api_key="",
+            base_url="http://127.0.0.1:8427/v1",
+        )
+        create.assert_called_once_with(
+            model="dory2-4b",
+            messages=[{"role": "user", "content": "Say hello"}],
+        )
+        self.assertEqual(result, "hello")
 
     def test_infer_requires_its_own_api_key(self):
         """Infer 缺少 Key 时直接报错，不得改用 OpenAI 的配置或环境变量中的 Key。"""
